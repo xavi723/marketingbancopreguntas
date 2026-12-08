@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulacro de Marketing</title>
+<meta name="claude:search" content="Simulacro de examen de Fundamentos del Marketing con preguntas de opción múltiple y verdadero o falso. Cada intento sortea 30 preguntas al azar de un banco de 91 y, al responder, se despliega la explicación de por qué esa es la respuesta correcta. Tiene una hoja de respuestas con burbujas, una nota final marcada en birome roja y un repaso por tema. Es un quiz o cuestionario de práctica para parciales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: clear, encouraging, no noise
+   IDEA a university exam: a binder sheet with the question and an optical answer sheet of bubbles
+   PICTURE the 30-bubble answer sheet filling green and red, the question sheet large beneath it; the grade circled in red pen at the end
+   COLOUR Bic cobalt blue desk, white paper, highlighter yellow on key ideas, green and red for right and wrong
+   TYPE Archivo 800 display + Archivo text, Caveat for the handwritten grade
+   LAYOUT laptop: blue band with title, stats and the answer sheet, question sheet below at 900px; phone: stacked, 10 bubbles per row */
+:root{color-scheme:light dark;
+--ground:light-dark(#2340c8,#0f1222);--on:light-dark(#ffffff,#eef0f7);--on2:light-dark(rgba(255,255,255,.84),#a9afc4);
+--paper:light-dark(#ffffff,#191d2e);--ink:light-dark(#141826,#eef0f7);--mut:light-dark(#575e73,#a6acc0);--line:light-dark(#dde2f0,#30364c);
+--blue:light-dark(#2340c8,#93a5ff);--onblue:light-dark(#ffffff,#0f1222);--tint:light-dark(#eef1fd,#21263b);
+--ok:light-dark(#11804b,#45d08f);--okt:light-dark(#e5f5ec,#15302a);--bad:light-dark(#cc2b2b,#ff7d7d);--badt:light-dark(#fcebeb,#381c24);
+--hl:light-dark(#ffe45c,#f0d64e);--pen:light-dark(#d1283a,#ff6b7a);--rule:light-dark(#f2a3b0,#6e3442)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{color:var(--on);padding:clamp(22px,4vw,44px) 0 18px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:end}
+h1{font-weight:800;font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:10px 0 0;color:var(--on2)}
+.side{display:flex;gap:22px;align-items:end;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column}
+.stat b{font-size:28px;font-weight:800;line-height:1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--on2);margin-top:4px}
+.ghost{background:transparent;border:1.5px solid var(--on);color:var(--on);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.ghost.warn{background:var(--hl);color:#141826;border-color:var(--hl)}
+.paper{background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.sheet{margin-top:22px;padding:14px 16px 12px}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:8px}
+.sheet-h b{font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--blue)}
+.legend .l-ok{background:var(--ok);border-color:var(--ok)}
+.legend .l-bad{background:var(--bad);border-color:var(--bad)}
+.bubbles{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.bb{border:0;background:transparent;min-height:44px;display:grid;place-items:center;border-radius:8px;padding:0}
+.bb span{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.bb:hover span{background:var(--tint)}
+.bb.cur{background:color-mix(in srgb,var(--hl) 55%,transparent)}
+.bb.ok span{background:var(--ok);border-color:var(--ok);color:var(--onblue)}
+.bb.bad span{background:var(--bad);border-color:var(--bad);color:var(--onblue)}
+.bb.pop span{animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(.55)}to{transform:scale(1)}}
+main{padding:6px 0 28px}
+.card{position:relative;padding:26px 28px 24px 74px;min-height:420px}
+.card::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:2px;background:var(--rule)}
+.holes{position:absolute;left:18px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-evenly;pointer-events:none}
+.holes i{width:16px;height:16px;border-radius:50%;background:var(--ground);box-shadow:inset 0 2px 2px rgba(0,0,0,.25)}
+.meta{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:600}
+.chip{background:var(--tint);color:var(--blue);border-radius:999px;padding:3px 10px;font-weight:600;font-size:13px}
+.q{font-size:clamp(20px,2.4vw,25px);line-height:1.3;font-weight:600;letter-spacing:-.01em;margin:14px 0 20px;outline:none}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:56px;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--tint)}
+.opt:disabled{cursor:default}
+.bub{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:14px}
+.ot{flex:1;padding-top:4px}
+.tag{flex:none;align-self:center;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.opt.is-ok{border-color:var(--ok);background:var(--okt)}
+.opt.is-ok .bub{background:var(--ok);border-color:var(--ok);color:var(--onblue)}
+.opt.is-ok .tag{color:var(--ok);border:1px solid var(--ok)}
+.opt.is-bad{border-color:var(--bad);background:var(--badt)}
+.opt.is-bad .bub{background:var(--bad);border-color:var(--bad);color:var(--onblue)}
+.opt.is-bad .tag{color:var(--bad);border:1px solid var(--bad)}
+.opt.is-dim{opacity:.62}
+.fb{margin-top:18px}
+.verdict{margin:0 0 10px;font-weight:800;font-size:18px}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--bad)}
+.why{display:inline-flex;align-items:center;gap:8px;background:var(--tint);color:var(--blue);border:0;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600}
+.why svg{transition:transform .2s}
+.why[aria-expanded=true] svg{transform:rotate(180deg)}
+.exp{margin-top:12px;background:var(--tint);border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.62}
+.exp p{margin:0}
+.exp p+p{margin-top:10px}
+mark{background:linear-gradient(100deg,transparent .12em,var(--hl) .12em,var(--hl) calc(100% - .12em),transparent calc(100% - .12em));color:#141826;padding:0 .2em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.warn{border:1.5px dashed var(--mut);border-radius:8px;padding:10px 12px;font-size:15px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.nav .r{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.btn{border-radius:999px;padding:11px 20px;min-height:44px;font-weight:600;border:1.5px solid var(--blue);background:transparent;color:var(--blue)}
+.btn:hover:not(:disabled){background:var(--tint)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--blue);color:var(--onblue)}
+.btn.pri:hover{filter:brightness(1.08);background:var(--blue)}
+.hint{font-size:13px;color:var(--mut)}
+.res-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 32px;align-items:center}
+.grade{position:relative;width:230px;height:150px;display:grid;place-items:center;color:var(--pen)}
+.grade svg{position:absolute;inset:0;width:100%;height:100%}
+.grade div{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;line-height:1;transform:rotate(-5deg);white-space:nowrap}
+.grade b{font-size:84px}
+.grade small{font-size:44px}
+.res-top h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.res-top p{margin:0 0 16px;color:var(--mut)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+h3{font-size:19px;margin:30px 0 12px;font-weight:800;letter-spacing:-.01em}
+.temas{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.track{height:12px;background:var(--tint);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--blue);border-radius:999px}
+.fill.low{background:var(--bad)}
+.tr .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+details{border:1.5px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 0;font-weight:600;line-height:1.4}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details .ans{font-size:15px;margin:0 0 6px}
+details .ans b{font-weight:600}
+details .exp{margin-bottom:14px}
+.none{color:var(--mut);margin:0}
+.hist{display:flex;gap:8px;align-items:flex-end;height:130px;padding-top:6px}
+.hb{flex:1;max-width:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.hb i{display:block;width:100%;background:var(--tint);border-radius:4px 4px 0 0;min-height:3px}
+.hb.now i{background:var(--blue)}
+.hb span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.hb.now span{color:var(--ink);font-weight:600}
+footer{color:var(--on2);font-size:13px;padding:0 0 32px}
+footer p{margin:0;max-width:70ch}
+@media(max-width:720px){.bubbles{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.side{justify-content:space-between}
+.card{padding:20px 16px 20px 46px;min-height:0}.card::before{left:32px}.holes{left:9px}.holes i{width:12px;height:12px}
+.res-top{grid-template-columns:minmax(0,1fr);justify-items:start}.grade{width:200px;height:132px}.grade b{font-size:72px}
+.tr{grid-template-columns:minmax(0,1fr) 4em}.tr .track{grid-column:1/-1;grid-row:2}.hint{display:none}
+.bb span{width:28px;height:28px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.bb.pop span{animation:none}.why svg{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Simulacro de Fundamentos del Marketing</h1>
+        <p class="sub" id="sub">30 preguntas al azar del banco del 1er y 2do parcial</p>
+      </div>
+      <div class="side">
+        <div class="stat"><b id="best">—</b><span>Mejor nota</span></div>
+        <div class="stat"><b id="count">0</b><span>Exámenes terminados</span></div>
+        <button class="ghost" id="newBtn" data-act="new">Nuevo examen</button>
+      </div>
+    </div>
+    <section class="paper sheet" aria-label="Hoja de respuestas">
+      <div class="sheet-h"><b>Hoja de respuestas</b>
+        <div class="legend"><span><i></i>Pendiente</span><span><i class="l-ok"></i>Correcta</span><span><i class="l-bad"></i>Incorrecta</span></div>
+      </div>
+      <div class="bubbles" id="bubbles"></div>
+    </section>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <article class="paper card" id="card" aria-live="polite">
+      <div class="holes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div id="view"><p class="hint">Cargando el examen…</p></div>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Las preguntas y respuestas son las del banco de preguntas. Donde el banco solo traía la opción correcta, las otras opciones se armaron con el resumen de la materia. Las que tienen una nota «Ojo con esta» son respuestas de la cátedra que el resumen marca como dudosas.</p>
+  </div>
+</footer>
+<script>
+{
+const T={mkt:"Marketing y entorno",inv:"Investigación de mercados",con:"Consumidor",seg:"Segmentación y posicionamiento",pro:"Producto y marca",pre:"Precio",dis:"Distribución",com:"Comunicación",ven:"Fuerza de ventas",dig:"Marketing digital"};
+const BCG="En la matriz BCG el eje vertical es el <mark>crecimiento del mercado</mark> y el horizontal la <mark>participación relativa</mark>. <mark>Estrella</mark>: alto crecimiento y alta participación. <mark>Vaca</mark>: bajo crecimiento y alta participación. <mark>Incógnita</mark>: alto crecimiento y baja participación. <mark>Perro</mark>: bajo crecimiento y baja participación.";
+const Q=[
+{t:"seg",q:"Para que un proceso de segmentación sea eficaz, los segmentos deben ser:",a:["Medibles, accesibles, diferenciales, sustanciales, aplicables","Homogéneos, masivos, económicos, estables, rentables","Grandes, baratos, cercanos, leales, digitales","Demográficos, geográficos, psicográficos, conductuales, culturales"],e:"Son los 5 requisitos de una segmentación eficaz: <mark>medibles</mark> (se puede medir su tamaño y poder de compra), <mark>accesibles</mark> (se los puede alcanzar y atender), <mark>sustanciales</mark> (son grandes o rentables), <mark>diferenciales</mark> (responden distinto a cada estrategia) y <mark>aplicables</mark> (se pueden diseñar programas para atraerlos). Ojo: geográficas, demográficas, psicográficas y conductuales son las <em>variables</em> para segmentar, no los requisitos."},
+{t:"mkt",q:"La satisfacción del cliente es:",a:["Cuando la multiplicación entre valor percibido y satisfacción tiende a infinito","Cuando el cliente compra el producto por primera vez","Cuando la empresa logra vender al precio más alto del mercado","Cuando el cliente no presenta reclamos durante la garantía"],e:"Es la respuesta que marca la cátedra. La idea de fondo: la satisfacción depende de cómo el <mark>desempeño percibido</mark> se compara con las <mark>expectativas</mark>. Si queda por debajo hay insatisfacción, si las iguala hay satisfacción y si las supera hay <mark>deleite</mark>, que es la meta: el cliente vuelve y recomienda.",w:"El banco marca esta opción como correcta. La definición de libro (Kotler) es: grado en que el desempeño percibido de un producto iguala las expectativas del comprador."},
+{t:"inv",q:"La información que ya existe en algún lado y que se recabó para alguna otra finalidad es un dato:",a:["Secundario","Primario","Cualitativo","Experimental"],e:"Los <mark>datos secundarios</mark> ya existen y se juntaron con otro fin (censos, informes, bases internas). Son más baratos y rápidos, pero pueden no ajustarse al problema. Los <mark>primarios</mark> se recaban específicamente para la investigación en curso."},
+{t:"inv",q:"¿Cuáles son los pasos del proceso de investigación de mercados?",a:["Definición del problema y objetivos de investigación, plan de investigación, aplicación del plan, interpretación e informe","Segmentación, targeting, diferenciación y posicionamiento","Recolección de datos, definición del problema, informe, plan de investigación","Observación, encuesta, experimento e informe final"],e:"Son 4 pasos en este orden: 1) <mark>definir el problema y los objetivos</mark>, 2) <mark>desarrollar el plan</mark> para reunir información, 3) <mark>aplicar el plan</mark> (reunir y analizar los datos) y 4) <mark>interpretar e informar</mark> los hallazgos. Observación, encuesta y experimento son métodos para reunir datos dentro del plan, no pasos del proceso."},
+{t:"con",q:"Los grupos de referencia y de pertenencia son factores sociales que afectan el comportamiento del consumidor.",v:true,e:"Verdadero. Los factores <mark>sociales</mark> incluyen los grupos (de pertenencia y de referencia), la familia y los roles y estatus. De pertenencia: el grupo con el que interactuás a diario. De referencia: tu punto de comparación o aspiración, pertenezcas o no."},
+{t:"con",q:"Cuando un consumidor ajusta la información que recibe a sus propias creencias, decimos que está frente a un proceso de:",a:["Distorsión selectiva","Atención selectiva","Retención selectiva","Disonancia cognitiva"],e:"La percepción tiene tres filtros: <mark>atención selectiva</mark> (filtrar la mayoría de los estímulos), <mark>distorsión selectiva</mark> (interpretar la información para que encaje con lo que ya creés) y <mark>retención selectiva</mark> (recordar solo lo que apoya tus creencias). Ajustar la información a las creencias propias es distorsión."},
+{t:"mkt",q:"Los deseos son la forma que adoptan las necesidades humanas, moldeados por la cultura y la personalidad individual.",v:true,e:"Verdadero. La <mark>necesidad</mark> es un estado de carencia (tener hambre); el <mark>deseo</mark> es la forma que toma esa necesidad según la cultura y la personalidad (querer una hamburguesa); la <mark>demanda</mark> es el deseo respaldado por poder de compra."},
+{t:"pro",q:"Si la marca Colgate tiene tres líneas de productos: dentífricos, cepillos de dientes y enjuagues bucales, decimos que:",a:["El ancho de su cartera es de tres líneas de productos","La profundidad de su cartera es de tres productos","La longitud de su cartera es de tres productos","La consistencia de su cartera es de tres líneas"],e:"El <mark>ancho</mark> de la mezcla de productos es la cantidad de <mark>líneas</mark> distintas. La <mark>profundidad</mark> es la cantidad de versiones dentro de cada línea, la <mark>longitud</mark> es el total de productos sumando todas las líneas y la <mark>consistencia</mark> indica qué tan relacionadas están las líneas entre sí."},
+{t:"mkt",q:"La declaración de la MISIÓN de la empresa es posterior a la realización del plan de marketing.",v:false,e:"Falso. La <mark>misión</mark> (razón de ser) y la visión se definen <mark>antes</mark>: son el marco de la planeación estratégica. El plan de marketing se arma después, para cumplirlas."},
+{t:"mkt",q:"Las necesidades son la forma que adoptan los deseos humanos, moldeados por la cultura y la personalidad individual.",v:false,e:"Falso, está al revés. Los <mark>deseos</mark> son la forma que adoptan las <mark>necesidades</mark>. La necesidad es la carencia básica (tener sed); el deseo es cómo la querés satisfacer según tu cultura y personalidad (una gaseosa de una marca concreta)."},
+{t:"inv",q:"La investigación cualitativa (por ejemplo: investigación observacional o focus groups) es aquella que permite obtener un dato extrapolable a la población.",v:false,e:"Falso. La <mark>cualitativa</mark> hace muchas preguntas a pocas personas y explica el <em>por qué</em> del comportamiento, pero <mark>no es extrapolable</mark>. La que permite extrapolar a la población es la <mark>cuantitativa</mark> (pocas preguntas a muchas personas, por ejemplo encuestas masivas)."},
+{t:"con",q:"La principal diferencia entre el comportamiento de compra en un mercado de consumo masivo (BtoC) y un mercado industrial o de negocios (BtoB) es:",a:["Que el comprador industrial tiene un proceso de compra más racional, profesional y normalizado","Que el comprador industrial decide de forma más impulsiva y emocional","Que en el mercado industrial hay muchos más compradores, pero más chicos","Que en el mercado de consumo las compras las decide siempre un comité"],e:"En B2B compra un profesional, con procedimientos formales: el proceso es <mark>más racional, profesional y normalizado</mark>. Además hay <mark>menos compradores pero más grandes</mark>, la demanda es derivada (depende del consumo final) y suele decidir un <mark>centro de compras</mark> (usuarios, influyentes, compradores, decisores y guardianes)."},
+{t:"mkt",q:"Un producto o unidad de negocios con baja participación de mercado, en un mercado de baja tasa de crecimiento, es un producto:",a:["Perro","Vaca generadora de dinero","Estrella","Incógnita (interrogante)"],e:BCG+" Los <mark>perros</mark> generan poca liquidez o pérdidas: la estrategia típica es desinvertir."},
+{t:"mkt",q:"¿Qué puede hacer una empresa para incrementar la participación del cliente?",a:["Venderle al mismo cliente productos de otra categoría","Bajar los precios para quitarle clientes a la competencia","Aumentar la publicidad masiva para atraer clientes nuevos","Abrir nuevos puntos de venta en otras regiones"],e:"La <mark>participación del cliente</mark> es la porción de las compras de <em>ese</em> cliente que se lleva la empresa en sus categorías. Se aumenta con <mark>venta cruzada</mark>: ofrecerle al mismo cliente productos de otras categorías. Sumar clientes nuevos sube la participación de <em>mercado</em>, que es otra cosa."},
+{t:"pro",q:"La vestimenta (ropa), ¿qué tipo de producto de consumo constituye?",a:["De conveniencia","De comparación","De especialidad","No buscado"],e:"Tipos de producto de consumo: <mark>conveniencia</mark> (compra frecuente, inmediata y con poco esfuerzo), <mark>comparación</mark> (se comparan calidad, precio y estilo), <mark>especialidad</mark> (marca o características únicas: el comprador hace un esfuerzo especial) y <mark>no buscados</mark> (el consumidor no los conoce o no piensa comprarlos).",w:"El banco marca «De conveniencia». En Kotler la ropa es el ejemplo clásico de producto de comparación. Si te la toman, respondé lo que pide la cátedra, pero conviene confirmarlo."},
+{t:"pro",q:"Si la marca Colgate decide lanzar al mercado una nueva pasta de dientes de Frozen, ¿qué decisión de producto está tomando?",a:["Está ampliando la profundidad de su línea de productos","Está ampliando el ancho de su cartera de productos","Está haciendo una extensión de marca a una nueva categoría","Está aplicando una estrategia multimarca"],e:"Sumar una <mark>versión nueva</mark> de un producto dentro de una línea que ya existe (dentífricos) amplía la <mark>profundidad</mark>. El ancho crecería si agregara una <em>línea</em> nueva (por ejemplo, hilo dental); multimarca sería lanzar otra <em>marca</em> en la misma categoría."},
+{t:"pro",q:"¿Cuál de los siguientes procesos recomendarías seguir para el desarrollo de una marca?",a:["Una etapa de investigación y análisis; una etapa de desarrollo de estrategia de marca; y luego, una etapa creativa donde se desarrollan expresiones de marca, se genera y distribuye el contenido de marca (etapa final de implementación)","Una etapa creativa donde se diseña el logo; luego una etapa de lanzamiento en medios; y por último una etapa de investigación para medir resultados","Una etapa de desarrollo de estrategia de marca; luego una etapa creativa; y por último una etapa de investigación y análisis del mercado","Una etapa de fijación de precio; una etapa de distribución; y luego una etapa de promoción de la marca"],e:"El orden es <mark>investigar → definir la estrategia → crear e implementar</mark>. Primero se entiende el mercado, la audiencia y la competencia; con eso se define la estrategia de marca; recién después vienen las expresiones creativas y la generación y distribución del contenido."},
+{t:"con",q:"La edad y etapa del ciclo de vida, ocupación, estilo de vida, personalidad y autoconcepto son factores psicológicos que afectan el comportamiento del consumidor.",v:false,e:"Falso: son factores <mark>personales</mark>. Los <mark>psicológicos</mark> son motivación, percepción, aprendizaje, creencias y actitudes. Los 4 grupos de factores son culturales, sociales, personales y psicológicos."},
+{t:"mkt",q:"El ROI de Marketing es la utilidad neta de una inversión en marketing dividida las ventas.",v:false,e:"Falso. El <mark>ROI de marketing</mark> = rendimiento neto de la inversión en marketing ÷ <mark>costo de esa inversión</mark>. Dividir la utilidad neta por las ventas da un margen sobre ventas, no el retorno de la inversión."},
+{t:"seg",q:"El mapa de posicionamiento muestra las percepciones que tienen los consumidores de las marcas contra los productos de la competencia en dimensiones de compra importantes.",v:true,e:"Verdadero. El <mark>mapa de posicionamiento</mark> ubica a las marcas sobre ejes que le importan al comprador (por ejemplo, precio y lujo) según cómo las <mark>perciben los consumidores</mark> frente a la competencia."},
+{t:"seg",q:"¿Cuál de las siguientes frases define mejor la Ley de la Mente?",a:["Es mejor ser el primero en la mente que el primero en el punto de venta","Es mejor ser el primero que ser el mejor","Si no podés ser el primero en una categoría, creá una nueva en la que puedas serlo","El marketing no es una batalla de productos sino de percepciones"],e:"Es una de las leyes de Ries y Trout. La <mark>ley de la mente</mark> dice que importa más ocupar primero un lugar en la mente del consumidor que llegar primero al punto de venta. Las otras opciones son leyes vecinas: <mark>liderazgo</mark> (ser primero es mejor que ser el mejor), <mark>categoría</mark> (crear una nueva) y <mark>percepción</mark> (batalla de percepciones)."},
+{t:"pro",q:"Una marca son los sentimientos y percepciones que genera en sus audiencias target; en este sentido se dice que una marca deja huellas.",v:true,e:"Verdadero. La marca no es el logo: es lo que las personas <mark>sienten y perciben</mark>. Por eso se dice que <mark>deja huellas</mark> en sus audiencias."},
+{t:"con",q:"El AIO del consumidor refiere a las Actividades, Intereses y Opiniones del consumidor.",v:true,e:"Verdadero. El <mark>estilo de vida</mark> se mide con las dimensiones <mark>AIO</mark>: Actividades (trabajo, hobbies, compras), Intereses (comida, moda, familia) y Opiniones (sobre sí mismo, temas sociales, productos)."},
+{t:"seg",q:"¿Cuál de los siguientes ejemplos cree Ud. que es un mejor ejemplo de una estrategia «menos por mucho menos»?",a:["FlyBondi","Louis Vuitton","Lexus frente a Mercedes-Benz","La marca propia de un supermercado"],e:"<mark>Menos por mucho menos</mark>: menos prestaciones a un precio muchísimo más bajo. Una low cost como <mark>FlyBondi</mark> cobra aparte el equipaje y los servicios a cambio de pasajes muy baratos. Louis Vuitton es más por más, Lexus es más por lo mismo y la marca propia del súper es lo mismo por menos."},
+{t:"seg",q:"Mercado meta o targeting es el proceso de evaluar el atractivo de cada segmento y elegir uno o varios en el/los cual/es ingresar.",v:true,e:"Verdadero. Primero se <mark>segmenta</mark> (se divide el mercado en grupos), después se hace <mark>targeting</mark> (se evalúa el atractivo de cada segmento y se elige dónde entrar), y por último se diferencia y posiciona."},
+{t:"mkt",q:"En Marketing, el mercado es el lugar donde se encuentran la oferta y la demanda y se ponen de acuerdo. El resultado de ese acuerdo es el precio.",v:false,e:"Falso. Esa es la definición de la economía. En marketing, el <mark>mercado</mark> es el <mark>conjunto de compradores reales y potenciales</mark> de un producto."},
+{t:"seg",q:"La posición de un producto es el lugar que ocupa el producto en la mente de los consumidores, en relación a los productos de la competencia.",v:true,e:"Verdadero. La <mark>posición</mark> se juega en la <mark>mente del consumidor</mark> y siempre es relativa a la competencia. El posicionamiento es el trabajo de lograr que ese lugar sea claro, distintivo y deseable."},
+{t:"seg",q:"A la práctica de adaptar productos y programas de marketing a las necesidades y deseos de segmentos específicos de clientes locales o individuales la llamamos:",a:["Micromarketing","Marketing no diferenciado (masivo)","Marketing diferenciado (segmentado)","Marketing concentrado (de nicho)"],e:"El <mark>micromarketing</mark> es la cobertura más angosta: adapta la oferta a clientes <mark>locales</mark> (ciudades, barrios, tiendas) o <mark>individuales</mark> (marketing uno a uno). El masivo ignora las diferencias, el diferenciado arma ofertas para varios segmentos y el concentrado busca gran participación en uno o pocos nichos."},
+{t:"pro",q:"Desde el punto de vista del branding, una buena definición de marca que además explica cómo funciona una marca es la siguiente:",a:["Marca = Reputación + (Diferenciación + Consistencia)","Marca = Nombre + Logo + Slogan","Marca = Producto + Precio + Publicidad","Marca = Calidad × Precio"],e:"Para la cátedra, <mark>Marca = Reputación + (Diferenciación + Consistencia)</mark>: una marca que se diferencia y es consistente en el tiempo construye reputación. El nombre, el logo y el slogan son solo expresiones de marca."},
+{t:"dig",q:"El canal de búsqueda (search) es ideal para:",a:["Despertar el conocimiento (awareness) o lograr la acción (action)","Construir comunidad y conversación entre consumidores","Fidelizar clientes con bases de datos propias","Lograr alcance y recordación con banners gráficos en sitios"],e:"En <mark>search</mark> la persona ya está buscando algo, así que es ideal para <mark>despertar el conocimiento</mark> o para <mark>lograr la acción</mark> (clic, compra, contacto). Comunidad y conversación es el canal <em>social</em>, fidelizar con bases propias es <em>email</em> y los banners son <em>display</em>."},
+{t:"com",q:"Cuando se hace una estrategia PUSH, el presupuesto de marketing se invierte principalmente en medios masivos para llegar al cliente.",v:false,e:"Falso, eso es <mark>PULL</mark>. En <mark>PUSH</mark> el presupuesto va a la <mark>fuerza de ventas y a promociones al canal</mark> (descuentos, bonificaciones, exhibición) para que los intermediarios empujen el producto. En PULL se invierte en medios masivos para que el consumidor final lo pida."},
+{t:"ven",q:"Un tapón de venta es una «objeción» que no puede saltearse y convertirse en una oportunidad para acercarnos más al cliente; marca el desinterés del prospecto en el momento en que es contactado.",v:true,e:"Verdadero. A diferencia de la objeción (que muestra interés y se responde con más información), el <mark>tapón</mark> marca <mark>desinterés</mark> en ese momento: lo que conviene es retirarse y volver a contactar más adelante.",w:"El banco no trae la respuesta de esta pregunta. La definición coincide con la de la cátedra, por eso se toma como Verdadero."},
+{t:"dis",q:"Las funciones de la distribución son:",a:["Transportar, surtir, almacenar, comunicar","Producir, fijar precios, financiar, publicitar","Diseñar, fabricar, envasar, garantizar","Segmentar, posicionar, investigar, vender"],e:"Según la cátedra, el canal cumple cuatro funciones: <mark>transportar, surtir, almacenar y comunicar</mark>. En Kotler aparecen ampliadas: información, promoción, contacto, adaptación (surtido), negociación, distribución física, financiamiento y aceptación de riesgos."},
+{t:"pro",q:"Un concepto de marca es:",a:["Una idea creativa central en torno a la cual deben alinearse todas las ejecuciones y contenidos de comunicación que elabora la marca; un eje articulador para las comunicaciones integradas de marketing","El logo, la tipografía y la paleta de colores que identifican visualmente a la marca","El documento que se le entrega a la agencia para encargarle una campaña","La frase que resume el precio y la calidad del producto frente a la competencia"],e:"El <mark>concepto de marca</mark> es la <mark>idea creativa central</mark>: todo lo que la marca comunica se alinea con ella, por eso es el eje de las comunicaciones integradas de marketing. El logo es identidad visual y el documento para la agencia es el brief."},
+{t:"ven",q:"Una «objeción de venta» es una oportunidad que tiene un vendedor para brindar más información y transformar la objeción en una razón más de compra; nos da una posibilidad, nos abre una puerta. Estar atento y saber cómo manejarlas es, por tanto, clave.",v:true,e:"Verdadero. La <mark>objeción</mark> muestra <mark>interés</mark>: el cliente quiere más información. Bien manejada, se convierte en una razón más de compra. El <mark>manejo de objeciones</mark> es uno de los pasos del proceso de venta."},
+{t:"pre",q:"Elegí la fórmula que define el concepto de mark-up:",a:["Margen = (Precio − Costo) / Costo","Margen = (Precio − Costo) / Precio","Margen = Precio / Costo","Margen = (Costo − Precio) / Precio"],e:"El <mark>mark-up</mark> es el margen calculado <mark>sobre el costo</mark>: (Precio − Costo) ÷ Costo. Ejemplo: costo $100 y precio $150 → mark-up de 50%. Si dividís por el precio obtenés el margen sobre precio (33% en el ejemplo), que es el distractor más común."},
+{t:"dis",q:"Para un producto de primera necesidad o de compra impulsiva, ¿cuál es la mejor estrategia de cobertura?",a:["Estrategia de cobertura intensiva","Estrategia de cobertura exclusiva","Estrategia de cobertura selectiva","Canal directo, sin intermediarios"],e:"La <mark>cobertura intensiva</mark> busca estar en <mark>todos los puntos de venta posibles</mark>: si el producto se compra por impulso o es de primera necesidad (gaseosas, golosinas), tiene que estar a mano. La selectiva es para productos de comparación y la exclusiva para especialidad y lujo."},
+{t:"dig",q:"Los cinco comportamientos clave del marketing digital se ordenan de forma jerárquica como la pirámide de Maslow, en el sentido de que un comportamiento de orden superior generalmente aparece una vez satisfecho el o los comportamientos de orden inferior; no obstante, este escalonamiento jerárquico no funciona siempre de forma rígida.",v:true,e:"Verdadero. De abajo hacia arriba son: <mark>acceder, involucrarse, personalizar, conectar y colaborar</mark> (David Rogers). Como en Maslow, los de arriba suelen aparecer cuando los de abajo están cubiertos, pero no de forma rígida."},
+{t:"dig",q:"«Un talle para todos» es una expresión que representa muy bien el nuevo paradigma de abordaje de los consumidores como redes.",v:false,e:"Falso. «Un talle para todos» es el <mark>paradigma viejo del mercado masivo</mark>: la empresa le habla a una masa pasiva. En el <mark>paradigma de redes</mark> los clientes están conectados, interactúan entre sí e influyen en las marcas."},
+{t:"pre",q:"El objetivo en la estrategia de fijación de precios de producto cautivo es:",a:["Vender barato el producto principal y vender los productos cautivos con buena rentabilidad","Vender caro el producto principal y regalar los productos complementarios","Combinar varios productos y venderlos juntos a un precio reducido","Fijar escalones de precio entre los productos de una misma línea"],e:"En <mark>producto cautivo</mark> se vende <mark>barato el producto principal</mark> y se gana con lo que el cliente necesita después para usarlo: la impresora barata y los cartuchos caros, o la máquina de afeitar y los repuestos. Vender combos es precio paquete; los escalones dentro de una línea son precio de línea de productos."},
+{t:"dis",q:"El concepto de nivel de canal se refiere a la capa de intermediarios que realiza alguna función para acercar el producto y su propiedad al consumidor final.",v:true,e:"Verdadero. Cada <mark>capa de intermediarios</mark> es un nivel. Canal directo (nivel 0): fabricante → consumidor. Un nivel: se suma el minorista. Dos niveles: más el mayorista. Tres: más un agente o intermediario."},
+{t:"com",q:"Los objetivos posibles de comunicación son:",a:["Crear conocimiento o buscar la toma de conciencia (awareness); buscar el agrado o preferencia; motivar la convicción y provocar la compra; o fomentar la re-compra y buscar la recomendación","Aumentar la producción, reducir los costos y ampliar los canales de distribución","Segmentar el mercado, elegir el mercado meta y posicionar la marca","Fijar el precio, elegir los canales y capacitar a la fuerza de ventas"],e:"Los objetivos siguen la <mark>jerarquía de respuesta del comprador</mark>: que te conozca (<mark>awareness</mark>), que te prefiera (<mark>agrado</mark>), que se convenza y compre (<mark>convicción y compra</mark>) y que vuelva y te recomiende (<mark>re-compra y recomendación</mark>). Es la misma lógica del modelo AIDA."},
+{t:"dig",q:"La principal implicancia del ordenamiento jerárquico de los cinco comportamientos de redes de consumidores es:",a:["Que para satisfacer comportamientos de orden superior se requieren crecientes niveles de expertise digital de los marketers y las empresas y/o sofisticación de las propuestas de valor","Que todas las empresas deben empezar por el comportamiento de colaborar","Que una vez satisfecho un comportamiento, los inferiores dejan de importar","Que el presupuesto digital debe repartirse en partes iguales entre los cinco comportamientos"],e:"Si los comportamientos se escalonan (acceder → involucrarse → personalizar → conectar → colaborar), cada escalón exige <mark>más expertise digital</mark> de la empresa y <mark>propuestas de valor más sofisticadas</mark>. Lograr que el cliente colabore con la marca es mucho más difícil que darle acceso a información."},
+{t:"ven",q:"La rotación geográfica de la fuerza de ventas es una práctica frecuente; su principal razón es mantener activos a los vendedores y evitar el estancamiento de las ventas típicamente producido cuando los vendedores llegan a un nivel de remuneraciones acorde a su expectativa.",v:true,e:"Verdadero. Cuando un vendedor llega al ingreso que esperaba, tiende a <mark>acomodarse</mark> y las ventas de su zona se estancan. <mark>Rotarlo de territorio</mark> lo obliga a reactivarse y le da a la zona una mirada nueva."},
+{t:"dis",q:"En una estrategia de distribución exclusiva, la participación de mercado es consecuencia directa del porcentaje de participación de distribución.",v:true,e:"Verdadero. Con <mark>distribución exclusiva</mark> el producto está en <mark>muy pocos puntos de venta</mark>, así que lo que vendés queda atado a esos locales: tu participación de mercado sigue directamente a tu participación en la distribución."},
+{t:"com",q:"Cuando se hace una estrategia PULL, el presupuesto de marketing se invierte principalmente en el canal de distribución (en forma de promociones, descuentos, etc.).",v:false,e:"Falso, eso es <mark>PUSH</mark>. En <mark>PULL</mark> el presupuesto va a <mark>publicidad en medios masivos</mark> y promoción al consumidor final, para que él «tire» del producto y lo pida en el canal."},
+{t:"dis",q:"¿A cuál de los siguientes productos se aplica una estrategia de cobertura exclusiva?",a:["Reloj Cartier","Gaseosa","Golosinas","Heladera"],e:"La <mark>cobertura exclusiva</mark> usa <mark>muy pocos puntos de venta</mark>, con derecho exclusivo en un territorio, y es para productos de especialidad y lujo como un <mark>reloj Cartier</mark>. Gaseosas y golosinas van con cobertura intensiva; una heladera (producto de comparación), con selectiva."},
+{t:"com",q:"La idea subyacente detrás de un mensaje con un apelativo emocional es que los seres humanos tomamos decisiones de forma racional.",v:false,e:"Falso. El <mark>apelativo emocional</mark> parte de la idea contraria: <mark>decidimos con las emociones</mark>, no solo con la razón. El que apela al interés propio (calidad, economía, desempeño) es el <mark>racional</mark>; el que apela a lo correcto es el <mark>moral</mark>."},
+{t:"pro",q:"Una marca transaccional es una marca que se encuentra en el primer estadío de construcción de marca y por tanto construye vínculos emocionales con sus audiencias.",v:true,e:"Los estadíos de construcción de marca son: <mark>transaccional</mark> (primer estadío, relación basada en el intercambio de producto y precio), <mark>emocional</mark> (vínculos emocionales) y <mark>significativa o con propósito</mark> (vínculos significativos de largo plazo).",w:"El banco marca Verdadero, aunque por la lógica de los estadíos debería ser Falso (los vínculos emocionales son del segundo estadío). Confirmalo con la cátedra; si sale, respondé lo que marca el banco."},
+{t:"pre",q:"Entre las siguientes alternativas, indicá el límite mínimo y el límite máximo en la fijación de precios de un producto:",a:["El límite mínimo es el costo variable y el máximo el precio del competidor más cercano (que tenga una oferta más parecida)","El límite mínimo es el costo fijo y el máximo el precio que fija el Estado","El límite mínimo es el precio del competidor más cercano y el máximo el costo total","El límite mínimo es cero y el máximo lo que la empresa necesite para cubrir sus costos fijos"],e:"Por debajo del <mark>costo variable</mark> cada unidad vendida pierde plata: ese es el piso. Para la cátedra, el techo es el <mark>precio del competidor más cercano</mark>, el que ofrece algo más parecido: si te pasás, el cliente se va con él.",w:"Respuesta según la cátedra. En Kotler el techo es la percepción de valor del cliente, y la competencia ayuda a ubicarse entre el piso y el techo."},
+{t:"pre",q:"La fijación de precios basada en los costos tiene en cuenta:",a:["Los costos de producción, distribución y venta del producto, más un monto de utilidades por esfuerzo y riesgos","Los precios, costos y ofertas de los competidores","La percepción de valor que tiene el comprador","Lo que el cliente está dispuesto a pagar en cada momento según la demanda"],e:"Es la estrategia más simple: <mark>costo + margen</mark> (mark-up). Suma los costos de producir, distribuir y vender, y agrega un monto por el <mark>esfuerzo y el riesgo</mark>. Las otras opciones describen la fijación basada en la competencia, la basada en el valor y el precio dinámico."},
+{t:"pre",q:"Las estrategias de fijar precios llamadas «por valor agregado» consisten en anexar características y servicios de valor agregado para diferenciar sus ofertas respecto de los competidores y de esta forma justificar un precio superior.",v:true,e:"Verdadero. El <mark>precio de valor agregado</mark> suma servicios y características para <mark>diferenciarse</mark> y así <mark>justificar un precio más alto</mark>. No hay que confundirlo con el precio de buen valor (calidad y servicio a precio justo)."},
+{t:"pre",q:"La estrategia de precios basada en el valor agregado es aquella que ofrece la combinación entre calidad y servicio a un precio justo.",v:false,e:"Falso. La combinación de calidad y buen servicio a un precio justo es el <mark>precio de buen valor</mark> (por ejemplo, precios bajos todos los días). El de <mark>valor agregado</mark> suma servicios para justificar un precio superior."},
+{t:"ven",q:"¿Cuál de los siguientes factores cree relevantes para el diseño de la estructura de una fuerza de ventas?",a:["Tipo, naturaleza, ancho y extensión de las líneas de producto (complejidad); tamaño y extensión geográfica del mercado; cantidad y alcance de las tareas del vendedor; objetivos de venta definidos","El presupuesto publicitario, la cantidad de seguidores en redes y el diseño del packaging","La edad, el género y el estilo de vida de cada vendedor","El precio de la competencia, la tasa de inflación y el tipo de cambio"],e:"La estructura (territorial, por producto, por cliente o mixta) depende de <mark>qué tan compleja es la línea de productos</mark>, <mark>qué tan grande y extendido es el mercado</mark>, <mark>cuántas tareas</mark> tiene el vendedor y los <mark>objetivos de venta</mark>. Por ejemplo, una línea simple con un solo tipo de cliente va bien con una estructura territorial."},
+{t:"com",q:"Las Relaciones Públicas se enfocan en obtener publicidad favorable, en la creación de una buena imagen y en el manejo o bloqueo de rumores. ¿Cómo lo logran?",a:["Creando buenas historias que la prensa levante como noticia","Comprando espacios publicitarios en medios masivos","Ofreciendo descuentos y promociones al canal de distribución","Enviando emails masivos a bases de datos compradas"],e:"Las <mark>RRPP</mark> buscan <mark>publicity</mark>: que los medios publiquen una noticia sobre la empresa <mark>sin pagar el espacio</mark>. Para eso crean buenas historias que la prensa quiera levantar. Su gran ventaja es la credibilidad: una noticia se cree más que un aviso."},
+{t:"pro",q:"Una estrategia multimarca significa:",a:["Que la empresa desarrolla una nueva marca para una línea de productos en una categoría en la que ya tiene presencia (con alguna otra marca y mismo producto o línea de producto)","Que la empresa usa su marca actual para entrar en una categoría de producto nueva","Que la empresa agrega nuevos sabores, tamaños o versiones bajo la misma marca","Que la empresa crea una marca nueva para entrar en una categoría donde no tenía presencia"],e:"Estrategias de marca: <mark>extensión de línea</mark> (misma marca, producto existente: nuevos sabores o tamaños), <mark>extensión de marca</mark> (misma marca en otra categoría), <mark>multimarcas</mark> (marca <em>nueva</em> en una categoría donde la empresa <em>ya está</em>) y <mark>marcas nuevas</mark> (marca nueva para una categoría nueva)."},
+{t:"pro",q:"Desde el punto de vista de la gestión de valor y de la estrategia de empresa, una marca es un ACTIVO INTANGIBLE que derrama valor sobre los demás activos intangibles y tangibles de la empresa. Así, desarrollar una marca requiere de recursos humanos y financieros; se trata de una inversión y no de un gasto.",v:true,e:"Verdadero. La marca es un <mark>activo intangible</mark>: le suma valor a todo lo demás que tiene la empresa. Construirla lleva gente y plata, pero es una <mark>inversión</mark> que rinde en el tiempo, no un gasto."},
+{t:"pre",q:"El objetivo de la estrategia del precio gancho es:",a:["Hacer que el consumidor adquiera además otros productos que tienen rentabilidad","Cobrar un precio alto al inicio para captar a quienes están dispuestos a pagar más","Maximizar el margen de ganancia del producto en oferta","Liquidar el stock de productos que no rotan"],e:"El <mark>precio gancho</mark> (líder de pérdida) pone un producto muy barato, aunque se gane poco o nada con él, para <mark>atraer clientes</mark> que <mark>además compren otros productos rentables</mark>. Es un caso de precio promocional. Cobrar alto al inicio es el precio descremado."},
+{t:"pre",q:"En el mercado de competencia PURA (o competencia perfecta) es necesario adoptar una estrategia de fijación de precios.",v:false,e:"Falso. En <mark>competencia pura</mark> hay muchos compradores y vendedores de un bien uniforme: hay un <mark>único precio dado por el mercado</mark> y nadie puede fijar otro. Sí deciden su precio la competencia monopolística, el oligopolio y el monopolio."},
+{t:"pre",q:"Un producto tiene demanda inelástica si al modificar su precio el volumen demandado NO varía.",v:true,e:"Verdadero. Con <mark>demanda inelástica</mark> la cantidad demandada <mark>casi no cambia</mark> aunque suba o baje el precio (medicamentos, sal). Si cambia mucho, es <mark>elástica</mark>: pasa con productos que tienen muchos sustitutos."},
+{t:"dis",q:"El sistema de marketing vertical es un canal de distribución en el cual los productores, mayoristas y minoristas actúan como un todo unificado.",v:true,e:"Verdadero. En el <mark>SMV</mark> productores, mayoristas y minoristas funcionan como <mark>un todo unificado</mark>, ya sea por propiedad (corporativo), por contrato (contractual, como la franquicia) o por el liderazgo de un miembro poderoso (administrado). En el canal convencional, en cambio, cada uno busca su propio beneficio."},
+{t:"dis",q:"Una estrategia de cobertura selectiva es ideal para productos básicos, poco diferenciados o de uso diario.",v:false,e:"Falso. Los productos básicos y de uso diario van con <mark>cobertura intensiva</mark> (en todos lados). La <mark>selectiva</mark> (más de un punto de venta, pero no todos) es para productos de <mark>comparación</mark>, como electrodomésticos o ropa."},
+{t:"dis",q:"Una franquicia es un sistema de distribución de organización:",a:["Contractual","Corporativa","Administrada","Convencional"],e:"La <mark>franquicia</mark> es un sistema vertical de marketing <mark>contractual</mark>: empresas independientes unidas por un <mark>contrato</mark>. En el corporativo un mismo dueño controla todas las etapas (Zara); en el administrado lidera el miembro más poderoso sin propiedad ni contrato; el convencional ni siquiera es un sistema vertical."},
+{t:"pro",q:"Una marca emocional construye vínculos significativos con sus audiencias.",v:false,e:"Falso. La <mark>marca emocional</mark> construye <mark>vínculos emocionales</mark>. Los <mark>vínculos significativos</mark>, de largo plazo, son del estadío siguiente: la marca significativa o con propósito."},
+{t:"ven",q:"La fuerza de ventas de una empresa tiene como propósito vender y establecer relaciones con el cliente:",a:["De forma personal","De forma masiva e impersonal","Exclusivamente a través de medios digitales","A través de los intermediarios del canal"],e:"La <mark>venta personal</mark> es la herramienta de la mezcla de promoción en la que la fuerza de ventas se presenta <mark>de forma personal</mark>, cara a cara, para vender y construir relaciones. Lo masivo e impersonal es la publicidad."},
+{t:"com",q:"Comunicaciones integradas de marketing es un concepto que refiere a:",a:["La idea de integrar las comunicaciones de marketing bajo una única idea y con las otras variables del marketing mix","Usar la mayor cantidad posible de medios, con un mensaje distinto en cada uno","Concentrar todo el presupuesto de comunicación en publicidad masiva","Unificar en un solo departamento las áreas de ventas y de finanzas"],e:"Las <mark>CIM</mark> integran todas las comunicaciones <mark>bajo una única idea</mark> (el concepto de marca) y las coordinan con <mark>producto, precio y plaza</mark>, para que el mensaje sea claro y coherente en todos los puntos de contacto."},
+{t:"com",q:"Para la creación de conceptos usamos distintas herramientas. ¿Cuál de las siguientes NO es una herramienta adecuada para este objetivo?",a:["Utilización de la técnica de consumer portrait","Utilización de insights","Lluvia de ideas (brainstorming)","Asociación de ideas"],e:"Para crear conceptos se usan el <mark>insight</mark>, la <mark>lluvia de ideas</mark> y la <mark>asociación de ideas</mark>. El <mark>consumer portrait</mark> no sirve para eso: es una herramienta para <mark>describir un segmento</mark> de mercado."},
+{t:"com",q:"Las relaciones públicas pueden ser una fuente muy efectiva de comunicación, en especial para lanzamientos de productos nuevos, servicios y nuevas tecnologías. Además, su nivel de creatividad es alto, pues se transmite como noticia que es «levantada» por la prensa sin pagar por el uso de los medios.",v:true,e:"Verdadero. Las <mark>RRPP</mark> funcionan muy bien en <mark>lanzamientos</mark> y no se paga el espacio en los medios, porque la prensa lo levanta como noticia. Por eso su gran ventaja es la <mark>credibilidad</mark>: una noticia se cree más que un aviso.",w:"El banco dice «nivel de creatividad alto»; probablemente quiso decir credibilidad. Igual la respuesta es Verdadero."},
+{t:"com",q:"En general, las estrategias de promoción implican algún grado de PUSH y otro de PULL; sin embargo, en muchos casos es típico que algunas compañías se identifiquen más con una de ellas.",v:true,e:"Verdadero. Casi ninguna empresa es 100% PUSH o 100% PULL: <mark>combinan las dos</mark>, aunque se identifican más con una. Las de B2B suelen ser más PUSH; las de consumo masivo, más PULL."},
+{t:"dig",q:"Search, email, Facebook, Instagram y Twitter son los 5 canales clave de la mezcla de la publicidad digital.",v:false,e:"Falso: <mark>mezcla canales con plataformas</mark>. Facebook, Instagram y Twitter son plataformas de un mismo canal, el <mark>social</mark>. Los canales son tipos de medio: <mark>search, display, video, social y email</mark>."},
+{t:"dig",q:"La mejor forma de usar un canal email es con bases de datos compradas para realizar envíos masivos.",v:false,e:"Falso. El email sirve para <mark>relación y fidelización</mark> con <mark>bases propias y con permiso</mark> (opt-in). Las bases compradas terminan en spam, dañan la reputación y rinden poco."},
+{t:"dig",q:"Video es un canal:",a:["Que puede considerarse un formato «display» premium audiovisual","Que solo sirve para lograr la acción inmediata, como el search","Exclusivo de la televisión abierta, fuera de la mezcla digital","Que reemplaza al email para fidelizar con bases propias"],e:"El <mark>video</mark> se considera un <mark>formato display premium audiovisual</mark>: comparte con el display el objetivo de alcance y recordación, pero con imagen en movimiento y sonido, que impactan más."},
+{t:"dig",q:"Algunas reglas de redes para entender mejor el comportamiento de las redes de consumidores son:",a:["Ley de Metcalfe, Regla de Jakob Nielsen, Hipótesis de Stanley Milgram","Ley de la mente, Ley del liderazgo, Ley de la categoría","Pirámide de Maslow, modelo de Pérez López, AIO","Matriz BCG, BAV, mapa de posicionamiento"],e:"<mark>Metcalfe</mark>: el valor de una red crece con el cuadrado de la cantidad de usuarios conectados. <mark>Nielsen (90-9-1)</mark>: el 90% solo mira, el 9% participa a veces y el 1% crea casi todo el contenido. <mark>Milgram</mark>: seis grados de separación entre cualquier par de personas."},
+{t:"con",q:"Un insight:",a:["Parte de una observación, utilizándola como insumo para una construcción intelectual que nos revela una verdad que explicará el porqué de un accionar","Es un dato estadístico extrapolable a la población, obtenido por encuesta","Es la descripción demográfica de un segmento: edad, ingresos y ocupación","Es el slogan con el que la marca cierra sus campañas"],e:"El <mark>insight</mark> es una <mark>verdad profunda</mark> sobre la persona que explica por qué actúa como actúa. Se construye <mark>a partir de una observación</mark>, que se interpreta hasta revelar esa verdad. Es una herramienta clave para crear conceptos."},
+{t:"com",q:"La estrategia PUSH consiste en:",a:["Empujar el producto hasta el cliente final a través del canal","Atraer al consumidor final con publicidad masiva para que pida el producto en el canal","Vender directamente al consumidor final, sin intermediarios","Bajar el precio de entrada para ganar participación de mercado rápidamente"],e:"<mark>PUSH</mark> = <mark>empujar</mark>: la empresa promociona el producto ante los <mark>intermediarios</mark> (fuerza de ventas, descuentos, bonificaciones) para que ellos lo empujen hasta el consumidor. Atraer al consumidor con publicidad masiva es <mark>PULL</mark>; bajar el precio de entrada es precio de penetración."},
+{t:"ven",q:"Describí el proceso de venta de la mejor manera:",a:["Generación de leads (prospectos); pre-acercamiento y acercamiento; escucha, presentación de soluciones y demostración; manejo de objeciones; detección de señales de cierre y cierre de venta; apoyo y seguimiento posventa","Presentación del producto; cierre de venta; generación de leads; manejo de objeciones; facturación","Manejo de objeciones; generación de leads; demostración; cierre de venta; publicidad","Acercamiento; cierre de venta; presentación de soluciones; seguimiento posventa; generación de leads"],e:"El orden lógico: primero se <mark>buscan y califican prospectos</mark>, se prepara y hace el <mark>acercamiento</mark>, se <mark>escucha</mark> y se presenta la solución, se <mark>manejan las objeciones</mark>, se detectan las señales de <mark>cierre</mark> y se cierra, y al final se hace <mark>seguimiento posventa</mark> para construir la relación."},
+{t:"pro",q:"Los cuatro pilares fundamentales para la construcción del BAV Model son:",a:["Energía diferenciadora, Relevancia, Estima, Conocimiento","Reputación, Diferenciación, Consistencia, Precio","Atención, Interés, Deseo, Acción","Producto, Precio, Plaza, Promoción"],e:"El <mark>Brand Asset Valuator</mark> (Young & Rubicam) mide: <mark>diferenciación</mark> (qué tan distinta se percibe), <mark>relevancia</mark> (qué tan apropiada es para mí), <mark>estima</mark> (cuánto se la respeta) y <mark>conocimiento</mark> (cuánto se la conoce). Diferenciación + relevancia = fortaleza; estima + conocimiento = estatura."},
+{t:"mkt",q:"El error de concentrarse en el producto y no en los beneficios o experiencias, es decir, en los deseos, perdiendo de vista las necesidades, es conocido como miopía de marketing.",v:true,e:"Verdadero. La <mark>miopía de marketing</mark> es mirar el producto y no la <mark>necesidad</mark> que resuelve. Blockbuster creía que vendía alquiler de películas; la necesidad era entretenimiento en casa, y Netflix la resolvió mejor. La gente compra soluciones, no productos."},
+{t:"con",q:"Un retrato de consumidor (consumer portrait) se utiliza para:",a:["Describir un segmento de mercado","Crear el concepto creativo de una campaña","Calcular el retorno de la inversión en marketing","Fijar el precio máximo de un producto"],e:"El <mark>consumer portrait</mark> describe a la persona típica de un <mark>segmento</mark>: edad, ingreso, ocupación, hobbies, objetivos, hábitos de compra y desafíos. Ojo: en otra pregunta aparece como lo que <mark>no</mark> sirve para crear conceptos."},
+{t:"mkt",q:"Un producto o unidad de negocios con alta participación de mercado, en un mercado con alta tasa de crecimiento, es un producto:",a:["Estrella","Vaca generadora de dinero","Perro","Incógnita (interrogante)"],e:BCG+" Las <mark>estrellas</mark> lideran mercados que crecen rápido y necesitan mucha inversión; cuando el mercado madura, se vuelven vacas."},
+{t:"pro",q:"El Brand Asset Valuator Model es un modelo que nos permite entender la fortaleza y ciclo de vida de la marca. En función de los cuatro pilares clave, nos permite entender el estado actual de nuestra marca y guiarnos con recomendaciones estratégicas para la marca.",v:true,e:"Verdadero. Midiendo sus <mark>cuatro pilares</mark> (diferenciación, relevancia, estima y conocimiento), el <mark>BAV</mark> muestra en qué momento de su ciclo de vida está la marca y qué conviene hacer con ella."},
+{t:"seg",q:"El proceso de elegir el mercado más atractivo es denominado segmentación de mercados.",v:false,e:"Falso: eso es <mark>targeting</mark> (mercado meta). La <mark>segmentación</mark> es <mark>dividir</mark> el mercado en grupos más chicos y homogéneos; el targeting es <mark>evaluar y elegir</mark> en cuáles entrar."},
+{t:"mkt",q:"La realización de un plan de marketing es anterior a la declaración de la misión de la empresa.",v:false,e:"Falso. Primero va la <mark>misión</mark> (para qué existe la empresa) y la visión; el <mark>plan de marketing</mark> se arma <mark>después</mark>, alineado con ellas."},
+{t:"mkt",q:"El concepto de Marketing Social busca, además del beneficio del consumidor, el bienestar de la sociedad.",v:true,e:"Verdadero. La orientación de <mark>marketing social</mark> suma un tercer actor: equilibra <mark>consumidor, empresa y sociedad</mark>, cuidando el bienestar de largo plazo de la sociedad."},
+{t:"mkt",q:"El proceso de marketing en una empresa verdaderamente orientada al marketing comienza de adentro hacia afuera: es decir, desde la fábrica, haciendo foco en el producto, la promoción y las ventas para generar utilidades por volumen de ventas.",v:false,e:"Falso, eso describe la <mark>orientación a ventas</mark> (adentro hacia afuera: fábrica → producto → promoción → utilidades por volumen). La <mark>orientación al marketing</mark> va de <mark>afuera hacia adentro</mark>: mercado → necesidades del cliente → utilidades por satisfacción."},
+{t:"inv",q:"La investigación de mercados es un estudio que se realiza en los consumidores para el lanzamiento de un nuevo producto.",v:false,e:"Falso. La <mark>investigación de mercados</mark> es el diseño, recopilación, análisis e informe sistemáticos de datos para <mark>cualquier situación de marketing</mark>: medir la satisfacción, entender una caída de ventas, evaluar precios o publicidad. El lanzamiento es solo un caso."},
+{t:"mkt",q:"Un producto o unidad de negocios con baja participación de mercado, en un mercado de alto crecimiento, es un producto:",a:["Incógnita (interrogante)","Estrella","Perro","Vaca generadora de dinero"],e:BCG+" Las <mark>incógnitas</mark> necesitan mucha plata para ganar participación: hay que evaluar si invertir para convertirlas en estrellas o eliminarlas."},
+{t:"seg",q:"¿Cuál de los siguientes cree Ud. que es una estrategia «más por más»?",a:["Louis Vuitton","FlyBondi","La marca propia de un supermercado","Lexus frente a Mercedes-Benz"],e:"<mark>Más por más</mark>: la mayor calidad, exclusividad y prestigio a un <mark>precio alto</mark>, como <mark>Louis Vuitton</mark> o Rolex. FlyBondi es menos por mucho menos, la marca propia del súper es lo mismo por menos y Lexus es más por lo mismo."},
+{t:"pro",q:"Un seguro de vida, ¿qué tipo de producto de consumo constituye?",a:["No buscado","De conveniencia","De comparación","De especialidad"],e:"Los <mark>productos no buscados</mark> son los que el consumidor <mark>no conoce o no piensa comprar</mark> por su cuenta, como un <mark>seguro de vida</mark> o los servicios funerarios. Por eso necesitan mucha venta personal y publicidad."},
+{t:"inv",q:"El sistema de información de marketing es un sistema informático que recolecta información sobre el mercado para poder procesarla de forma más eficiente.",v:false,e:"Falso. El <mark>SIM</mark> son <mark>personas y procedimientos</mark> que evalúan qué información se necesita, la desarrollan (bases internas, inteligencia de marketing e investigación de mercados) y ayudan a usarla. Puede apoyarse en software, pero no es un software."},
+{t:"com",q:"Un brief es un documento que se elabora dentro de la gerencia de marketing con el propósito de encargarle a una agencia de publicidad el desarrollo de una campaña publicitaria o el diseño de un mensaje concreto; relata la situación de negocio, describe la categoría (competidores y referentes) y nuestro producto o servicio en términos de sus atributos y valores, tiene un objetivo claro y un desafío.",v:true,e:"Verdadero. El <mark>brief</mark> es el <mark>encargo a la agencia</mark>: cuenta la situación de negocio, la categoría y el producto, y fija un <mark>objetivo claro y un desafío</mark>. Con eso la agencia desarrolla la campaña o el mensaje."}
+];
+
+const N=30,KEY="mkt-simulacro-v1",HKEY="mkt-simulacro-hist-v1",L="ABCD";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rnd=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const opts=q=>q.a||["Verdadero","Falso"];
+const right=q=>q.a?0:(q.v?0:1);
+const hist=()=>{const h=store.get(HKEY);return Array.isArray(h)?h:[]};
+const exams=()=>hist().filter(x=>x&&x.m==="exam");
+let S=null,popAt=-1,armed=0,armTimer=null;
+
+function valid(s){
+  if(!s||!Array.isArray(s.qs)||!s.qs.length||!Array.isArray(s.ord)||!Array.isArray(s.ans))return false;
+  if(s.ord.length!==s.qs.length||s.ans.length!==s.qs.length)return false;
+  return s.qs.every((qi,k)=>Number.isInteger(qi)&&Q[qi]&&Array.isArray(s.ord[k])&&s.ord[k].length===opts(Q[qi]).length&&(s.ans[k]===null||Number.isInteger(s.ans[k])));
+}
+function newExam(ids,mode){
+  mode=mode||"exam";
+  ids=ids||shuffle(Q.map((_,i)=>i)).slice(0,N);
+  S={qs:ids,ord:ids.map(i=>Q[i].a?shuffle(Q[i].a.map((_,k)=>k)):[0,1]),ans:ids.map(()=>null),cur:0,done:false,view:"q",mode,open:{},no:exams().length+1,logged:false};
+  popAt=-1;render(true);
+}
+function score(){return S.qs.reduce((n,qi,k)=>n+(S.ans[k]===right(Q[qi])?1:0),0)}
+
+function renderHead(){
+  const ex=exams().filter(x=>x.n===N);
+  $("#best").textContent=ex.length?Math.max(...ex.map(x=>x.s))+"/"+N:"—";
+  $("#count").textContent=ex.length;
+  $("#sub").textContent=S.mode==="practice"
+    ?"Práctica con las "+S.qs.length+" preguntas que fallaste"
+    :N+" preguntas al azar de un banco de "+Q.length+" · Examen "+S.no;
+  $("#newBtn").textContent=armed?"¿Descartar este examen? Tocá otra vez":"Nuevo examen";
+  $("#newBtn").classList.toggle("warn",!!armed);
+}
+function renderSheet(){
+  const cols=S.qs.length<15?S.qs.length:"";
+  const box=$("#bubbles");
+  box.style.gridTemplateColumns=cols?"repeat("+Math.max(cols,6)+",minmax(0,1fr))":"";
+  box.innerHTML=S.qs.map((qi,k)=>{
+    const a=S.ans[k],st=a===null?"":(a===right(Q[qi])?"ok":"bad");
+    const cur=k===S.cur&&S.view==="q";
+    const lab="Pregunta "+(k+1)+": "+(st==="ok"?"correcta":st==="bad"?"incorrecta":"pendiente");
+    return '<button class="bb '+st+(cur?" cur":"")+(k===popAt?" pop":"")+'" data-act="go" data-i="'+k+'" aria-label="'+lab+'"'+(cur?' aria-current="step"':"")+'><span>'+(k+1)+"</span></button>";
+  }).join("");
+}
+function renderQ(){
+  const k=S.cur,q=Q[S.qs[k]],ord=S.ord[k],ans=S.ans[k],done=ans!==null,ci=right(q),o=opts(q);
+  const total=S.qs.length,answered=S.ans.filter(a=>a!==null).length,all=answered===total;
+  const items=ord.map((oi,pos)=>{
+    let c="opt";
+    if(done)c+=oi===ci?" is-ok":oi===ans?" is-bad":" is-dim";
+    const tag=done&&oi===ci?'<span class="tag">Correcta</span>':done&&oi===ans?'<span class="tag">Tu respuesta</span>':"";
+    return '<button class="'+c+'" data-act="pick" data-o="'+oi+'"'+(done?" disabled":"")+'><span class="bub">'+(q.a?L[pos]:(pos?"F":"V"))+'</span><span class="ot">'+esc(o[oi])+"</span>"+tag+"</button>";
+  }).join("");
+  let fb='<p class="hint">Elegí una opción. También podés usar el teclado: '+(q.a?"A, B, C o D":"V o F")+".</p>";
+  if(done){
+    const ok=ans===ci,open=S.open[k]!==undefined?S.open[k]:!ok;
+    const verdict=ok?"Correcto.":"Incorrecto. La respuesta correcta es "+(q.a?"la "+L[ord.indexOf(ci)]:(q.v?"Verdadero":"Falso"))+".";
+    fb='<p class="verdict '+(ok?"ok":"bad")+'">'+verdict+'</p><button class="why" data-act="why" aria-expanded="'+open+'" aria-controls="exp">¿Por qué es '+(q.a?"la correcta":(q.v?"verdadero":"falso"))+'?<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="exp" id="exp"'+(open?"":" hidden")+"><p>"+q.e+"</p>"+(q.w?'<p class="warn"><b>Ojo con esta:</b> '+esc(q.w)+"</p>":"")+"</div>";
+  }
+  let right_="";
+  if(S.done){
+    right_=(k<total-1?'<button class="btn" data-act="next">Siguiente</button>':"")+'<button class="btn pri" data-act="results">Volver al resultado</button>';
+  }else{
+    const nextLbl=k<total-1?"Siguiente":(all?"Ver resultado":"Ir a la pendiente");
+    right_=(all&&k<total-1?'<button class="btn" data-act="finish">Ver resultado</button>':"")+'<button class="btn pri" data-act="'+(k===total-1&&all?"finish":"next")+'">'+nextLbl+"</button>";
+  }
+  $("#view").innerHTML='<div class="meta"><b>Pregunta '+(k+1)+" de "+total+'</b><span class="chip">'+T[q.t]+"</span><span>"+(q.a?"Opción múltiple":"Verdadero o falso")+"</span><span>· "+answered+" respondidas</span></div>"
+    +'<h2 class="q" id="qt" tabindex="-1">'+esc(q.q)+"</h2>"
+    +'<div class="opts" role="group" aria-labelledby="qt">'+items+"</div>"
+    +'<div class="fb">'+fb+"</div>"
+    +'<div class="nav"><button class="btn" data-act="prev"'+(k===0?" disabled":"")+'>Anterior</button><div class="r">'+right_+"</div></div>";
+}
+function renderResults(){
+  const total=S.qs.length,sc=score(),pct=Math.round(sc/total*100);
+  const msg=pct>=90?"Impecable. Estás para rendir.":pct>=70?"Muy bien. Repasá las que fallaste.":pct>=50?"Vas bien, pero hay temas flojos.":"Hay que repasar. Mirá abajo qué temas.";
+  const by={};
+  S.qs.forEach((qi,k)=>{const t=Q[qi].t;by[t]=by[t]||{n:0,ok:0};by[t].n++;if(S.ans[k]===right(Q[qi]))by[t].ok++});
+  const rows=Object.keys(by).sort((a,b)=>by[a].ok/by[a].n-by[b].ok/by[b].n||by[b].n-by[a].n).map(t=>{
+    const p=Math.round(by[t].ok/by[t].n*100);
+    return '<div class="tr"><span>'+T[t]+'</span><div class="track"><div class="fill'+(p<60?" low":"")+'" style="width:'+Math.max(p,2)+'%"></div></div><span class="n">'+by[t].ok+" de "+by[t].n+"</span></div>";
+  }).join("");
+  const wrong=S.qs.map((qi,k)=>({q:Q[qi],k})).filter(x=>S.ans[x.k]!==right(x.q));
+  const list=wrong.length?wrong.map(({q,k})=>{
+    const o=opts(q),ord=S.ord[k],ci=right(q),ai=S.ans[k];
+    const lbl=i=>q.a?L[ord.indexOf(i)]+". "+o[i]:o[i];
+    return "<details><summary>"+(k+1)+". "+esc(q.q)+'</summary><p class="ans"><b>Tu respuesta:</b> '+esc(ai===null?"sin responder":lbl(ai))+'</p><p class="ans"><b>Correcta:</b> '+esc(lbl(ci))+'</p><div class="exp"><p>'+q.e+"</p>"+(q.w?'<p class="warn"><b>Ojo con esta:</b> '+esc(q.w)+"</p>":"")+"</div></details>";
+  }).join(""):'<p class="none">No fallaste ninguna. Probá con otro examen: salen otras 30 preguntas.</p>';
+  const h=exams().slice(-12);
+  const histHtml=h.length>1?'<div class="hist" aria-label="Notas de tus últimos exámenes">'+h.map((x,i)=>'<div class="hb'+(i===h.length-1&&S.mode==="exam"?" now":"")+'" title="'+esc(new Date(x.d).toLocaleDateString("es-AR"))+'"><i style="height:'+Math.max(x.s/x.n*100,3)+'%"></i><span>'+x.s+"</span></div>").join("")+"</div>"
+    :'<p class="none">Es tu primer examen terminado. Cada examen nuevo sortea otras 30 preguntas del banco.</p>';
+  $("#view").innerHTML='<div class="res-top"><div class="grade" role="img" aria-label="Nota: '+sc+" de "+total+'"><svg viewBox="0 0 230 150" aria-hidden="true"><path d="M46 92C38 46 112 18 170 28c50 9 60 64 22 92-36 26-118 26-146-8-14-17-6-44 36-62" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><div><b>'+sc+"</b><small>/"+total+"</small></div></div>"
+    +"<div><h2>"+msg+"</h2><p>"+sc+" correctas y "+(total-sc)+" incorrectas · "+pct+"%"+(S.mode==="practice"?" · práctica, no cuenta para la mejor nota":"")+'</p><div class="acts"><button class="btn pri" data-act="new">Nuevo examen: otras 30 al azar</button>'+(wrong.length?'<button class="btn" data-act="practice">Practicar las '+wrong.length+" que fallaste</button>":"")+'<button class="btn" data-act="review">Revisar mis respuestas</button></div></div></div>'
+    +"<h3>Resultado por tema</h3><div class=\"temas\">"+rows+"</div>"
+    +"<h3>Las que fallaste</h3>"+list
+    +"<h3>Tus últimos exámenes</h3>"+histHtml;
+}
+function render(focusTop){
+  renderHead();renderSheet();
+  if(S.done&&S.view==="res")renderResults();else renderQ();
+  store.set(KEY,S);
+  if(focusTop){
+    const c=$("#card").getBoundingClientRect();
+    if(c.top<0)window.scrollTo({top:window.scrollY+c.top-12});
+    const qt=$("#qt");if(qt&&focusTop==="q")qt.focus({preventScroll:true});
+  }
+}
+function go(k){if(k<0||k>=S.qs.length)return;S.cur=k;S.view="q";popAt=-1;render("q")}
+function pick(oi){
+  if(S.done||S.ans[S.cur]!==null)return;
+  S.ans[S.cur]=oi;popAt=S.cur;render();
+  const b=document.querySelector('.nav .btn.pri');if(b)b.focus({preventScroll:true});
+}
+function next(){
+  if(S.cur<S.qs.length-1)return go(S.cur+1);
+  const p=S.ans.findIndex(a=>a===null);
+  if(p>=0)return go(p);
+  finish();
+}
+function finish(){
+  if(S.ans.some(a=>a===null)){go(S.ans.findIndex(a=>a===null));return}
+  S.done=true;S.view="res";popAt=-1;
+  if(!S.logged){const h=hist();h.push({d:Date.now(),s:score(),n:S.qs.length,m:S.mode});store.set(HKEY,h.slice(-200));S.logged=true}
+  render(true);
+}
+function askNew(){
+  const started=!S.done&&S.ans.some(a=>a!==null);
+  if(started&&!armed){armed=1;renderHead();clearTimeout(armTimer);armTimer=setTimeout(()=>{armed=0;renderHead()},4000);return}
+  armed=0;clearTimeout(armTimer);newExam();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const a=b.dataset.act;
+  if(a==="pick")pick(+b.dataset.o);
+  else if(a==="next")next();
+  else if(a==="prev")go(S.cur-1);
+  else if(a==="go")go(+b.dataset.i);
+  else if(a==="finish")finish();
+  else if(a==="new")askNew();
+  else if(a==="results"){S.view="res";render(true)}
+  else if(a==="review"){S.view="q";S.cur=0;render("q")}
+  else if(a==="practice"){const ids=S.qs.filter((qi,k)=>S.ans[k]!==right(Q[qi]));newExam(shuffle(ids),"practice")}
+  else if(a==="why"){const ex=$("#exp"),open=ex.hidden;ex.hidden=!open;b.setAttribute("aria-expanded",open);S.open[S.cur]=open;store.set(KEY,S)}
+});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!S||S.view!=="q")return;
+  const q=Q[S.qs[S.cur]],k=e.key.toLowerCase();let pos=-1;
+  if(k.length===1){
+    if(q.a){pos="abcd".indexOf(k);if(pos<0&&/^[1-4]$/.test(k))pos=+k-1}
+    else{if(k==="v"||k==="1")pos=0;if(k==="f"||k==="2")pos=1}
+  }
+  if(pos>=0){e.preventDefault();if(!S.done&&S.ans[S.cur]===null)pick(S.ord[S.cur][pos]);return}
+  if(e.key==="ArrowRight"){e.preventDefault();if(S.cur<S.qs.length-1)go(S.cur+1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(S.cur-1)}
+  else if(e.key==="Enter"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="SUMMARY"&&S.ans[S.cur]!==null){e.preventDefault();S.done?(S.cur<S.qs.length-1?go(S.cur+1):(S.view="res",render(true))):next()}
+});
+function start(data){
+  const saved=store.get(KEY);
+  S=valid(data)?data:valid(saved)?saved:null;
+  if(S){S.open=S.open||{};S.view=S.view||(S.done?"res":"q");if(!S.no)S.no=exams().length+(S.done?0:1);render()}else newExam();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
